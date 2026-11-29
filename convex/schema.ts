@@ -55,6 +55,7 @@ export default defineSchema({
     createdAt: v.number(),
     reviewedAt: v.optional(v.number()),
     returnedAt: v.optional(v.number()),
+    lastOverdueReminderDate: v.optional(v.string()),
   })
     .index("by_tool", ["toolId"])
     .index("by_borrower", ["borrowerId"])

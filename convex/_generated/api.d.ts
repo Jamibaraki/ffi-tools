@@ -10,6 +10,8 @@
 
 import type * as borrowRequestNotifications from "../borrowRequestNotifications.js";
 import type * as borrowRequests from "../borrowRequests.js";
+import type * as http from "../http.js";
+import type * as overdueReminders from "../overdueReminders.js";
 import type * as tools from "../tools.js";
 import type * as users from "../users.js";
 
@@ -22,6 +24,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   borrowRequestNotifications: typeof borrowRequestNotifications;
   borrowRequests: typeof borrowRequests;
+  http: typeof http;
+  overdueReminders: typeof overdueReminders;
   tools: typeof tools;
   users: typeof users;
 }>;
