@@ -38,13 +38,19 @@ export const ensureCurrentUser = mutation({
       )
       .unique();
 
-    if (existingUser) {
-      return existingUser._id;
-    }
+	if (existingUser) {
+	  const name = identity.name?.trim();
+
+	  if (name && existingUser.name !== name) {
+	    await ctx.db.patch(existingUser._id, { name });
+	  }
+
+	  return existingUser._id;
+	}
 
     return await ctx.db.insert("users", {
       clerkId: identity.subject,
-      name: identity.name,
+      name: identity.name?.trim() || undefined,
       email: identity.email,
       imageUrl: identity.pictureUrl,
       role: "user",
