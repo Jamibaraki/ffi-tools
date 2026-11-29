@@ -1,6 +1,7 @@
 
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 
 
 export const listIncoming = query({
@@ -213,17 +214,36 @@ export const create = mutation({
       );
     }
 
-    // Create the pending request.
-    return await ctx.db.insert("borrowRequests", {
-      toolId: args.toolId,
-      borrowerId: borrower._id,
-      ownerId: tool.ownerId,
-      startDate: args.startDate,
-      endDate: args.endDate,
-      message: args.message?.trim() || undefined,
-      status: "pending",
-      createdAt: Date.now(),
-    });
+	// Create the pending request.
+	const requestId = await ctx.db.insert("borrowRequests", {
+	  toolId: args.toolId,
+	  borrowerId: borrower._id,
+	  ownerId: tool.ownerId,
+	  startDate: args.startDate,
+	  endDate: args.endDate,
+	  message: args.message?.trim() || undefined,
+	  status: "pending",
+	  createdAt: Date.now(),
+	});
+
+	const owner = await ctx.db.get(tool.ownerId);
+
+	await ctx.scheduler.runAfter(
+	  0,
+	  internal.borrowRequestNotifications.send,
+	  {
+	    requestId,
+	    toolTitle: tool.title,
+	    borrowerName: borrower.name ?? "Unknown borrower",
+	    ownerName: owner?.name ?? "Unknown owner",
+	    startDate: args.startDate,
+	    endDate: args.endDate,
+	    message: args.message?.trim() || undefined,
+	  }
+	);
+
+	return requestId;
+
   },
 });
 
