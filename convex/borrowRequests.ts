@@ -2,6 +2,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import { datesOverlap } from "./lib/loanRules";
 
 
 export const listIncoming = query({
@@ -201,9 +202,12 @@ export const create = mutation({
         request.status === "approved" ||
         request.status === "borrowed";
 
-      const overlaps =
-        args.startDate < request.endDate &&
-        args.endDate > request.startDate;
+	const overlaps = datesOverlap(
+	  args.startDate,
+	  args.endDate,
+	  request.startDate,
+	  request.endDate
+	);
 
       return isActive && overlaps;
     });
@@ -317,9 +321,14 @@ export const review = mutation({
           existing.status === "approved" ||
           existing.status === "borrowed";
 
-        const overlaps =
-          request.startDate < existing.endDate &&
-          request.endDate > existing.startDate;
+	const overlaps = datesOverlap(
+	  args.startDate,
+	  args.endDate,
+	  request.startDate,
+	  request.endDate
+	);
+
+
 
         return isActive && overlaps;
       });
